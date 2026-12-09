@@ -3,12 +3,12 @@
 observability_install_dir: /opt/observability
 
 # ===== Docker イメージ =====
-observability_grafana_image: grafana/grafana:12.4.14
-observability_prometheus_image: prom/prometheus:v3.10.0
-observability_loki_image: grafana/loki:3.5.12
-observability_node_exporter_image: prom/node-exporter:v1.10.2
-observability_cadvisor_image: gcr.io/cadvisor/cadvisor:v0.55.1
-observability_alloy_image: grafana/alloy:v1.21.3
+observability_grafana_image: grafana/grafana:13.4.0
+observability_prometheus_image: prom/prometheus:v3.16.0
+observability_loki_image: grafana/loki:3.7.11
+observability_node_exporter_image: prom/node-exporter:v1.13.1
+observability_cadvisor_image: ghcr.io/google/cadvisor:v0.61.1
+observability_alloy_image: grafana/alloy:v1.22.0
 
 # ===== ネットワーク =====
 observability_grafana_bind_address: 127.0.0.1
