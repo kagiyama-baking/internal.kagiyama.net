@@ -1,6 +1,6 @@
 ---
 # restic / autorestic バージョン
-backup_restic_version: '0.17.3'
+backup_restic_version: '0.20.0'
 backup_autorestic_version: '1.8.3'
 
 # AWS リージョン

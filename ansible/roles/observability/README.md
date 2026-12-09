@@ -17,7 +17,7 @@ CD（`.github/workflows/deploy.yml` の `ALLOWED_ROLES`）の対象であり、`
 | `loki` | `grafana/loki` | 3100 | ログの保存と検索 |
 | `loki-init` | `grafana/loki` | — | 起動前に `loki-data` の所有権を Loki の UID へ変更する使い捨てコンテナ |
 | `node-exporter` | `prom/node-exporter` | 9100 | ホストの CPU・メモリ・ディスクを収集 |
-| `cadvisor` | `gcr.io/cadvisor/cadvisor` | 8080 | コンテナ単位のリソースを収集 |
+| `cadvisor` | `ghcr.io/google/cadvisor` | 8080 | コンテナ単位のリソースを収集 |
 | `alloy` | `grafana/alloy` | 12345（コンテナ内のみ） | Docker ログ・syslog・auth.log を Loki へ転送（Promtail の後継） |
 
 イメージのタグは `defaults/main.yml` を参照。
