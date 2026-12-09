@@ -74,11 +74,12 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Loki のイメージ（3.7 以降）にはシェルも chown も無いので、busybox を含む Prometheus のイメージで所有権を変える
   loki-init:
-    image: "{{ observability_loki_image }}"
+    image: "{{ observability_prometheus_image }}"
     container_name: loki-init
     user: root
-    entrypoint: ["sh", "-c", "chown -R 10001:10001 /loki"]
+    entrypoint: ["chown", "-R", "10001:10001", "/loki"]
     volumes:
       - ./loki-data:/loki
     restart: "no"
@@ -97,7 +98,8 @@ services:
       loki-init:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3100/ready"]
+      # イメージに wget が無いので、Loki 自身の確認コマンドを使う（既定で http://localhost:3100/ready を見る）
+      test: ["CMD", "/usr/bin/loki", "-health"]
       interval: 15s
       timeout: 5s
       retries: 5

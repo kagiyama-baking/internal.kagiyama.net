@@ -15,7 +15,7 @@ CD（`.github/workflows/deploy.yml` の `ALLOWED_ROLES`）の対象であり、`
 | `grafana` | `grafana/grafana` | 3000 | ダッシュボードと Unified Alerting。Traefik のルーティング先 |
 | `prometheus` | `prom/prometheus` | 9090 | メトリクスの収集と保存 |
 | `loki` | `grafana/loki` | 3100 | ログの保存と検索 |
-| `loki-init` | `grafana/loki` | — | 起動前に `loki-data` の所有権を Loki の UID へ変更する使い捨てコンテナ |
+| `loki-init` | `prom/prometheus` | — | 起動前に `loki-data` の所有権を Loki の UID へ変更する使い捨てコンテナ（Loki のイメージにはシェルも `chown` も無いので、busybox を含む Prometheus のイメージを使う） |
 | `node-exporter` | `prom/node-exporter` | 9100 | ホストの CPU・メモリ・ディスクを収集 |
 | `cadvisor` | `ghcr.io/google/cadvisor` | 8080 | コンテナ単位のリソースを収集 |
 | `alloy` | `grafana/alloy` | 12345（コンテナ内のみ） | Docker ログ・syslog・auth.log を Loki へ転送（Promtail の後継） |
@@ -102,6 +102,7 @@ Vault パスワードが必要（`--ask-vault-pass`）。sudo パスワードは
 - **それでも読み直しが起きる場面が 2 つある（Alloy の作りによるもの）**。Alloy はコンテナが止まると位置の記録を消し、短い停止ならメモリ上の位置から再開する。止まっている間に検出の更新（30 秒ごと）が入ったときと、止まっている間に Alloy が再起動したときは、先頭から読み直す（ホストの再起動や observability の一斉再起動でも起こり得る）。7 日より古い行は Loki が拒否して Alloy に 400 のエラー行が出て、新しい行は二重に送られる（ログの表示では同じ時刻の同じ行は 1 つにまとまるが、件数の集計には重なりが出ることがある）。位置は秒単位なので、再開のたびに最後の 1 秒分は重なる
 - **起動タスクは `remove_orphans: true`**。compose から消したサービスのコンテナを孤児として残さないため（Promtail → Alloy の置き換えで必要になった）。このプロジェクト名で compose に無いコンテナを手で作ると消される
 - `loki-init` は起動時に一度だけ動く chown 用コンテナで、正常時も `Exited (0)` のまま残る。停止しているように見えても異常ではない
+- **Loki のイメージ（3.7 以降）にはシェルも `wget` も無い**。`loki-init` は Prometheus のイメージの `chown` を使い、healthcheck は `loki -health` を使う。`docker exec loki sh` もできないので、中のファイルは `docker cp` で取り出して見る
 - 適用先はインベントリ `ansible/inventories/local/hosts` の `local` グループ（`localhost` への local 接続）。開発機で `ansible-playbook` を直接叩くと**開発機自身**に適用されるため、必ず `make deploy-observability` を使う
 - **秘密値に使えない文字がある**。`tasks/secrets_check.yml` がデプロイの最初に調べ、当てはまる変数名だけを出して止める（値は出さない）。使えない文字と理由、vault への書き方は [ansible/README.md の「秘密値に使えない文字」](../../README.md#秘密値に使えない文字) を参照。Grafana の管理者のパスワードは最初の起動で Grafana の DB に保存され、その後は環境変数を変えても変わらない。作り直すときは Grafana の CLI（`grafana cli admin reset-admin-password`）でも変える
 
