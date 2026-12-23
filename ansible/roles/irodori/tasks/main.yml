@@ -1,0 +1,79 @@
+---
+# ===== irodori-cpu デプロイ =====
+# 前提: setup ロールで /opt/irodori がログインユーザー所有で作成済み
+#       ログインユーザーは docker グループに所属済み
+#       API キーと voice file を手で配置済み（README の「事前準備」）
+
+- name: ディレクトリを作成
+  ansible.builtin.file:
+      path: '{{ item.path }}'
+      state: directory
+      mode: '{{ item.mode }}'
+  loop:
+      - path: '{{ irodori_install_dir }}/build'
+        mode: '0755'
+      - path: '{{ irodori_models_dir }}'
+        mode: '0755'
+      - path: '{{ irodori_voices_dir }}'
+        mode: '0755'
+      - path: '{{ irodori_api_key_file | dirname }}'
+        mode: '0700'
+
+# API キーと voice file はリポジトリに入れず手で置く。無いまま起動すると serve が落ちて再起動を繰り返すので、ここで止める
+- name: API キーのファイルを確かめる
+  ansible.builtin.stat:
+      path: '{{ irodori_api_key_file }}'
+  register: irodori_api_key_stat
+
+- name: API キーのファイルがあること
+  ansible.builtin.assert:
+      that:
+          - irodori_api_key_stat.stat.exists
+          - irodori_api_key_stat.stat.size > 0
+          - irodori_api_key_stat.stat.mode == '0600'
+      fail_msg: >-
+          {{ irodori_api_key_file }} が無い、空、または 0600 でない。
+          ansible/roles/irodori/README.md の「事前準備」を参照
+      quiet: true
+
+- name: Voice file を確かめる
+  ansible.builtin.stat:
+      path: '{{ irodori_voices_dir }}/{{ item.file }}'
+  loop: '{{ irodori_voices }}'
+  loop_control:
+      label: '{{ item.name }}'
+  register: irodori_voice_stats
+
+- name: Voice file があること
+  ansible.builtin.assert:
+      that: item.stat.exists
+      fail_msg: >-
+          {{ irodori_voices_dir }}/{{ item.item.file }} が無い。
+          ansible/roles/irodori/README.md の「事前準備」を参照
+      quiet: true
+  loop: '{{ irodori_voice_stats.results }}'
+  loop_control:
+      label: '{{ item.item.name }}'
+
+- name: Dockerfile を配置
+  ansible.builtin.copy:
+      src: Dockerfile
+      dest: '{{ irodori_install_dir }}/build/Dockerfile'
+      mode: '0644'
+  register: irodori_dockerfile
+
+# イメージのタグは irodori_version なので、版を変えるとイメージが無くなり build: policy で作り直す。
+# 版を変えずに Dockerfile だけを変えたときは、ここで always にして作り直す
+- name: Docker-compose.yml を配置
+  ansible.builtin.template:
+      src: docker-compose.yml.j2
+      dest: '{{ irodori_install_dir }}/docker-compose.yml'
+      mode: '0600'
+
+# イメージは VM 上でビルドする。レジストリには無いので pull しない（ベースイメージはビルドが取得する）
+- name: Irodori-cpu コンテナを起動
+  community.docker.docker_compose_v2:
+      project_src: '{{ irodori_install_dir }}'
+      state: present
+      pull: never
+      build: "{{ 'always' if irodori_dockerfile is changed else 'policy' }}"

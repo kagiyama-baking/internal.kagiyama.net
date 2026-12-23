@@ -12,6 +12,7 @@
 #   make deploy-app                     # アプリケーション をデプロイ（Vault必要）
 #   make deploy-litellm                 # LiteLLM をデプロイ（Vault必要）
 #   make deploy-langfuse                # LangFuse をデプロイ（Vault必要）
+#   make deploy-irodori                 # irodori-cpu をデプロイ
 #   make deploy-backup                  # バックアップ設定 をデプロイ（Vault必要）
 #   make deploy-backup-status           # バックアップ状態を確認
 #   make deploy-backup-run              # バックアップを手動実行
@@ -29,6 +30,7 @@
 #   make app                            # アプリケーション をデプロイ（Vault必要）
 #   make litellm                        # LiteLLM をデプロイ（Vault必要）
 #   make langfuse                       # LangFuse をデプロイ（Vault必要）
+#   make irodori                        # irodori-cpu をデプロイ
 #   make backup                         # バックアップ設定 をデプロイ（Vault必要）
 #   make backup-status                  # バックアップ状態を確認
 #   make backup-run                     # バックアップを手動実行
@@ -39,7 +41,7 @@ SSH_HOST  ?= internal.kagiyama.net
 REMOTE_DIR ?= ~/internal.kagiyama.net
 ANSIBLE_DIR = ansible
 
-.PHONY: test setup coredns portainer traefik immich observability app litellm langfuse backup backup-status backup-run check deploy-test deploy-setup deploy-coredns deploy-portainer deploy-traefik deploy-immich deploy-observability deploy-app deploy-litellm deploy-langfuse deploy-backup deploy-backup-status deploy-backup-run deploy-check
+.PHONY: test setup coredns portainer traefik immich observability app litellm langfuse irodori backup backup-status backup-run check deploy-test deploy-setup deploy-coredns deploy-portainer deploy-traefik deploy-immich deploy-observability deploy-app deploy-litellm deploy-langfuse deploy-irodori deploy-backup deploy-backup-status deploy-backup-run deploy-check
 
 # ============================================================
 # サーバ上で直接実行（Ansible）
@@ -84,6 +86,10 @@ litellm:
 # LangFuse をデプロイする（Vaultパスワードが必要）
 langfuse:
 	cd $(ANSIBLE_DIR) && ansible-playbook site.yml --tags langfuse --ask-vault-pass
+
+# irodori-cpu をデプロイする（初回は VM 上でイメージをビルドする）
+irodori:
+	cd $(ANSIBLE_DIR) && ansible-playbook site.yml --tags irodori
 
 # バックアップ設定 をデプロイする（Vaultパスワードが必要）
 backup:
@@ -154,6 +160,10 @@ deploy-litellm:
 # リモートで pull + LangFuse デプロイ（Vaultパスワードが必要）
 deploy-langfuse:
 	ssh -At $(SSH_HOST) "bash -l -c 'cd $(REMOTE_DIR) && git pull && make langfuse'"
+
+# リモートで pull + irodori-cpu デプロイ
+deploy-irodori:
+	ssh -At $(SSH_HOST) "bash -l -c 'cd $(REMOTE_DIR) && git pull && make irodori'"
 
 # リモートで pull + バックアップ設定 デプロイ（Vaultパスワードが必要）
 deploy-backup:

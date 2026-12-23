@@ -1,0 +1,36 @@
+---
+# irodori-cpu（CPU だけで動く Irodori-TTS の OpenAI 互換 TTS サーバ）設定
+
+# インストールディレクトリ
+irodori_install_dir: /opt/irodori
+
+# 手で置くファイル（リポジトリには入れない。置き方は README の「事前準備」）
+# API キー（1 行、空白なしの印字可能 ASCII）。0600 でログインユーザー所有にする
+irodori_api_key_file: /opt/irodori/secrets/api-key
+# voice file の置き場所（コンテナには読み取り専用で渡す）
+irodori_voices_dir: /opt/irodori/voices
+
+# モデルのキャッシュ（初回起動時に Hugging Face から取得する。消えても再取得できる）
+irodori_models_dir: /opt/irodori/models
+
+# irodori-cpu の版（公式イメージが無いので VM 上でソースからビルドする）。
+# タグと commit の両方で固定し、ビルド時に一致を確かめる。更新するときは 2 つを揃えて変える
+irodori_version: 0.2.1
+irodori_commit: 471bd7beacfff0463167534748e69a544b528e4b
+
+# 読み込むモデル（catalog 名。名前だけなら Q8_0）
+irodori_model: irodori-tts-v5-mf
+
+# 起動時に登録する声（name: リクエストの voice に書く名前、file: irodori_voices_dir 内のファイル名）
+irodori_voices:
+    - name: hiroki
+      file: hiroki.voice.gguf
+
+# サーバの待ち受けポート（コンテナ内。外へは Traefik 経由でのみ公開する）
+irodori_port: 8080
+
+# リソース制限。Immich と CPU を分け合うため上限を付ける。
+# スレッド数は cpus に合わせて明示する（コンテナの CPU 上限を自動では読み取らないことがある）
+irodori_cpus: 2.0
+irodori_threads: 2
+irodori_mem_limit: 3g

@@ -9,3 +9,4 @@ coredns_dns_records:
           - '{{ app_traefik_host }}'
           - '{{ litellm_traefik_host }}'
           - '{{ langfuse_traefik_host }}'
+          - '{{ irodori_traefik_host }}'
