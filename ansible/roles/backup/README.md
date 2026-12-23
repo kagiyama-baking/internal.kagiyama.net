@@ -41,6 +41,7 @@ restic / autorestic によるサーバデータの日次バックアップ（→
 | traefik の `acme.json` | Let's Encrypt から再取得できる |
 | portainer のデータ | 再設定できる |
 | grafana のデータ | ダッシュボードは Git 管理下にあり、アラート履歴等は消失を許容する |
+| irodori のモデルと voice file | モデルは Hugging Face から再取得できる。voice file と API キーは手で置くファイルで、元の録音と鍵は利用者の手元にある |
 
 ## 主要変数
 

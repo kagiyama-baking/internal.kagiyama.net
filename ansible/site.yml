@@ -59,6 +59,12 @@
   roles:
       - langfuse
 
+- name: Irodori-cpu デプロイ
+  hosts: local
+  tags: irodori
+  roles:
+      - irodori
+
 - name: バックアップ設定
   hosts: local
   tags: backup

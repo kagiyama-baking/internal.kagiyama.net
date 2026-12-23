@@ -1,0 +1,72 @@
+services:
+  # irodori-cpu（OpenAI 互換の音声合成 API /v1/audio/speech）
+  irodori-cpu:
+    image: "irodori-cpu:{{ irodori_version }}"
+    build:
+      context: "{{ irodori_install_dir }}/build"
+      args:
+        IRODORI_VERSION: "{{ irodori_version }}"
+        IRODORI_COMMIT: "{{ irodori_commit }}"
+    container_name: irodori-cpu
+    hostname: irodori-cpu
+    restart: unless-stopped
+    # ログインユーザーで動かす（0600 の API キーを読むため。cap_drop: ALL の root では他ユーザーの 0600 を読めない）
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    command:
+      - serve
+      - "{{ irodori_model }}"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "{{ irodori_port }}"
+      - --threads
+      - "{{ irodori_threads }}"
+      - --api-key-file
+      - /run/irodori/api-key
+{% for voice in irodori_voices %}
+      - --add-voice
+      - "{{ voice.name }}=/voices/{{ voice.file }}"
+{% endfor %}
+    environment:
+      SPEECH_MODEL_DIR: /models
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - "{{ irodori_models_dir }}:/models"
+      - "{{ irodori_voices_dir }}:/voices:ro"
+      - "{{ irodori_api_key_file }}:/run/irodori/api-key:ro"
+    networks:
+      - {{ traefik_network_name }}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.irodori.rule=Host(`{{ irodori_traefik_host }}`)"
+      - "traefik.http.routers.irodori.entrypoints=websecure"
+      - "traefik.http.routers.irodori.tls=true"
+      - "traefik.http.routers.irodori.tls.certresolver=letsencrypt"
+      - "traefik.http.services.irodori.loadbalancer.server.port={{ irodori_port }}"
+      - "traefik.docker.network={{ traefik_network_name }}"
+    # /health にも API キーが要る。キーをコマンドの引数に出さないよう、ヘッダーは標準入力から curl に渡す。
+    # 初回はモデル（約 1.7 GB）の取得が終わるまで応答しないので start_period を長く取る
+    healthcheck:
+      test: ["CMD-SHELL", "printf 'Authorization: Bearer %s\\n' \"$$(cat /run/irodori/api-key)\" | curl -fsS -o /dev/null -H @- http://127.0.0.1:{{ irodori_port }}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: {{ irodori_mem_limit }}
+    cpus: {{ irodori_cpus }}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  {{ traefik_network_name }}:
+    external: true

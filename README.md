@@ -46,6 +46,7 @@ UTM 上の Ubuntu Server で稼働する自宅サーバ一式を、このリポ�
 | [kawashiro-server](https://github.com/kagiyama-baking/kawashiro-server) | Django REST API + React SPA | `internal.kagiyama.net` | [app](ansible/roles/app/README.md) |
 | [LiteLLM](https://docs.litellm.ai/) | LLMプロバイダー抽象化プロキシ | `litellm.internal.kagiyama.net` | [litellm](ansible/roles/litellm/README.md) |
 | [LangFuse](https://langfuse.com/) | LLMオブザーバビリティ（トレース） | `langfuse.internal.kagiyama.net` | [langfuse](ansible/roles/langfuse/README.md) |
+| [irodori-cpu](https://github.com/nyosegawa/irodori-cpu) | 音声合成（OpenAI 互換 API、CPU のみ） | `irodori.internal.kagiyama.net` | [irodori](ansible/roles/irodori/README.md) |
 | [autorestic](https://autorestic.vercel.app/) / [restic](https://restic.net/) | 自動バックアップ（→ AWS S3） | — | [backup](ansible/roles/backup/README.md) |
 
 ### アーキテクチャ図
@@ -65,6 +66,7 @@ graph LR
         Frontend["frontend<br>nginx :80"]
         LiteLLMProxy["litellm-proxy<br>:4000"]
         LangFuseWeb["langfuse-web<br>:3000"]
+        Irodori["irodori-cpu<br>:8080"]
     end
 
     Traefik -->|"portainer.internal.kagiyama.net"| Portainer
@@ -73,6 +75,7 @@ graph LR
     Traefik -->|"internal.kagiyama.net"| Frontend
     Traefik -->|"litellm.internal.kagiyama.net"| LiteLLMProxy
     Traefik -->|"langfuse.internal.kagiyama.net"| LangFuseWeb
+    Traefik -->|"irodori.internal.kagiyama.net"| Irodori
 
     subgraph app-internal["NW:app-internal"]
         Frontend
@@ -197,6 +200,7 @@ graph LR
 | アプリケーション | `make app` | `make deploy-app` | Vault |
 | LiteLLM | `make litellm` | `make deploy-litellm` | Vault |
 | LangFuse | `make langfuse` | `make deploy-langfuse` | Vault |
+| irodori-cpu | `make irodori` | `make deploy-irodori` | 不要 |
 | バックアップ設定 | `make backup` | `make deploy-backup` | Vault |
 | バックアップ状態確認 | `make backup-status` | `make deploy-backup-status` | 不要 |
 | バックアップ手動実行 | `make backup-run` | `make deploy-backup-run` | 不要 |

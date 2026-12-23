@@ -111,6 +111,7 @@ make observability
 make app
 make litellm
 make langfuse
+make irodori        # 事前に API キーと voice file を手で置く（irodori ロール README）
 make backup
 ```
 

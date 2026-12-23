@@ -28,6 +28,7 @@ ansible-galaxy collection install -r ansible/requirements.yml
 | app | kawashiro-server 本体 | ✓ | ✓ | [README](roles/app/README.md) |
 | litellm | LLM ゲートウェイ | ✓ | ✓ | [README](roles/litellm/README.md) |
 | langfuse | LLM トレーシング | ✓ | ✓ | [README](roles/langfuse/README.md) |
+| irodori | 音声合成（irodori-cpu、OpenAI 互換） | – | ✓ | [README](roles/irodori/README.md) |
 | backup | 自動バックアップ（→ AWS S3） | ✓ | ✓ | [README](roles/backup/README.md) |
 
 - **Vault** = 実行時に Vault パスワードが必要（`Makefile` のターゲットに `--ask-vault-pass` 組み込み済み）
@@ -85,6 +86,7 @@ roles/<ロール名>/
 | `app_traefik_host` | kawashiro-server の FQDN（同上） |
 | `litellm_traefik_host` | LiteLLM の FQDN（同上） |
 | `langfuse_traefik_host` | LangFuse の FQDN（同上） |
+| `irodori_traefik_host` | irodori-cpu の FQDN（同上） |
 
 ホスト名を変更する際はこのファイルを編集すれば CoreDNS・Traefik に反映される。
 
